@@ -40,4 +40,46 @@ MediTrack is an enterprise-inspired pharmaceutical supply chain tracking and ant
    git clone [https://github.com/yourusername/meditrack.git](https://github.com/yourusername/meditrack.git)
    cd meditrack
 
-   
+---
+
+WEB APP ENDPOINTS:
+
+http://localhost:8080/manufacturer/register
+<img width="765" height="760" alt="Screenshot 2026-11-30 174713" src="https://github.com/user-attachments/assets/4fbb99d8-f782-46c0-a26e-9d265b3cc5eb" />
+<img width="648" height="670" alt="Screenshot 2026-11-30 175220" src="https://github.com/user-attachments/assets/b8f9ac44-4b4b-4ef5-af60-1881d32a0a81" />
+
+http://localhost:8080/manufacturer/registration-success
+<img width="787" height="652" alt="image" src="https://github.com/user-attachments/assets/19995f25-ed13-48f3-bbc9-75efac2eabd3" />
+
+http://localhost:8080/manufacturer/login
+<img width="803" height="722" alt="Screenshot 2026-11-30 175339" src="https://github.com/user-attachments/assets/417dc32e-4168-495e-9ca5-60702407be96" />
+
+http://localhost:8080/medicine/dashboard
+<img width="1576" height="862" alt="image" src="https://github.com/user-attachments/assets/0be55fda-2c0e-41ac-a6c6-404fa4a7b9b8" />
+
+http://localhost:8080/medicine/input                       
+<img width="630" height="657" alt="image" src="https://github.com/user-attachments/assets/9b3239cc-f12e-4a91-a310-070abba24f58" />
+
+http://localhost:8080/medicine/result             
+<img width="622" height="802" alt="image" src="https://github.com/user-attachments/assets/68f6a3d5-3368-4b29-97a9-147db05c988f" />
+
+http://localhost:8080/consumer/scan              
+<img width="746" height="704" alt="Screenshot 2026-11-30 182820" src="https://github.com/user-attachments/assets/e27552eb-caf4-4a09-ba71-c5dcdd6aff85" />
+<img width="667" height="636" alt="Screenshot 2026-11-30 184015" src="https://github.com/user-attachments/assets/4e697cf4-a926-495e-9963-884a9e548177" />
+
+http://localhost:8080/consumer/verify
+1. on alert scan                   
+<img width="681" height="493" alt="image" src="https://github.com/user-attachments/assets/07cd8ee4-5a6d-42b6-a734-4dcdc70bd065" />    
+
+2. on valid scan               
+<img width="785" height="466" alt="image" src="https://github.com/user-attachments/assets/1e750de1-3b8e-4484-a7a6-ac40bf480de3" />     
+      
+http://localhost:8080/medicine/dashboard  -- flags alert
+<img width="1570" height="640" alt="image" src="https://github.com/user-attachments/assets/58dcdb23-731e-44e0-a57b-fdee372594f3" />
+
+http://localhost:8080/h2-console                          
+<img width="578" height="450" alt="image" src="https://github.com/user-attachments/assets/12fac846-5fdf-4760-9c7d-6e6bf94429f8" />
+
+
+
+
