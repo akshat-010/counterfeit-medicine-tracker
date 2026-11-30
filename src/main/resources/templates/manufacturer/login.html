@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manufacturer Secure Access Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f6f9; margin:0;}
+        .login-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 380px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+        input { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        .btn { width: 100%; padding: 12px; background-color: #2ecc71; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px;}
+        .btn:hover { background-color: #27ae60; }
+        .error { background-color: #fce8e6; color: #a51d24; font-size: 14px; padding: 10px; border-radius: 6px; margin-bottom: 20px; text-align: center; border-left: 4px solid #e74c3c; }
+        h2 { margin-top: 0; color: #2c3e50; }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <h2>🔒 Node Sign In</h2>
+    <p style="color: #718096; margin-bottom: 25px; font-size: 14px;">Enter manufacturer node credentials.</p>
+
+    <!-- Error Alerts show up automatically for invalid credentials -->
+    <div class="error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/manufacturer/login}" th:object="${loginDto}" method="POST">
+        <div class="input-group">
+            <label for="username">Email / Username:</label>
+            <input type="text" id="username" th:field="*{username}" placeholder="admin@company.com" required>
+        </div>
+        <div class="input-group">
+            <label for="password">Security Password:</label>
+            <input type="password" id="password" th:field="*{password}" required>
+        </div>
+        <button type="submit" class="btn">Access Dashboard</button>
+    </form>
+    <p style="margin-top: 25px; text-align: center; font-size: 14px; color: #718096;">
+        New corporate node? <a th:href="@{/manufacturer/register}" style="color: #3498db; text-decoration: none; font-weight: bold;">Register here</a>
+    </p>
+</div>
+</body>
+</html>

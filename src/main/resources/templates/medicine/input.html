@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Medicine Batch Registration Matrix</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f6f9; margin: 0; }
+        .form-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 400px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+        input { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        input[readonly] { background-color: #e2e8f0; color: #4a5568; cursor: not-allowed; border-color: #cbd5e0; }
+        .btn { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        .btn:hover { background-color: #2980b9; }
+        .badge-node { background: #ebf8ff; color: #2b6cb0; padding: 4px 8px; border-radius: 4px; font-family: monospace; font-size: 12px; font-weight: bold; }
+        h2 { margin-top: 0; color: #2c3e50; }
+    </style>
+</head>
+<body>
+<div class="form-card">
+    <h2>📦 Register Medicine Batch</h2>
+    <p style="color: #718096; margin-bottom: 25px; font-size: 14px;">
+        Active Tracking Node: <span class="badge-node" th:text="${mfgDisplayId}">MFG-0001</span>
+    </p>
+
+    <form th:action="@{/medicine/input}" th:object="${medicineBatch}" method="POST">
+        <!-- Hidden field mapping numeric primary key tracking safely back to the database -->
+        <input type="hidden" th:field="*{userId}">
+
+        <div class="input-group">
+            <label>Assigned Node Manufacturer:</label>
+            <input type="text" th:field="*{manufacturer}" readonly>
+        </div>
+        <div class="input-group">
+            <label for="medicineName">Medicine Product Name:</label>
+            <input type="text" id="medicineName" th:field="*{medicineName}" placeholder="e.g., Paracetamol" required>
+        </div>
+        <div class="input-group">
+            <label for="batchId">Batch Reference ID Code:</label>
+            <input type="text" id="batchId" th:field="*{batchId}" placeholder="e.g., BATCH-2026-150" required>
+        </div>
+        <button type="submit" class="btn">Mint Hash & Generate QR Asset</button>
+    </form>
+</div>
+</body>
+</html>

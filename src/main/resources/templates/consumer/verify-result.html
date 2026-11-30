@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Medicine Verification Ledger Portal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .result-card {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Emerald Green Theme for all genuine tracking states */
+        .GENUINE, .GENUINE_INITIAL_SCAN, .GENUINE_WITHOUT_LOCATION {
+            color: #2ecc71 !important;
+            border-top: 5px solid #2ecc71 !important;
+        }
+
+        /* Crimson Red Theme for structural alerts and rejections */
+        .DANGER, .FLAGGED_CLONED_QR_DETECTED, .FLAGGED_IMPOSSIBLE_SPEED {
+            color: #e74c3c !important;
+            border-top: 5px solid #e74c3c !important;
+        }
+
+        h2 {
+            margin-top: 10px;
+            font-size: 22px;
+            color: #2c3e50;
+        }
+
+        .status-message {
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        /* Navigation Vector Actions Link */
+        .btn-rescan {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: background 0.2s;
+            box-sizing: border-box;
+            margin-top: 25px;
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.2);
+        }
+        .btn-rescan:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Dynamic class mapping assigns the correct color schema border banner -->
+<div th:class="'result-card ' + ${status}">
+    <h2>Medicine Track Security Scan</h2>
+
+    <div class="status-message" th:text="${message}">
+        Verification response message text block placeholder.
+    </div>
+
+    <!-- Navigation jump action back to camera scanner layout frame portal -->
+    <a th:href="@{/consumer/scan}" class="btn-rescan">📷 Scan Another Package</a>
+
+    <hr style="border: 0; border-top: 1px solid #edf2f7; margin: 25px 0 15px 0;">
+    <p style="font-size: 11px; color: #a0aec0; margin: 0;">
+        Secured and verified via continuous cryptographic distributed matrix matching blocks.
+    </p>
+</div>
+
+</body>
+</html>

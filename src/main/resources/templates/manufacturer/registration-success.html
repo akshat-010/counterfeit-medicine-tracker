@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Node Onboarding Successful</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f6f9; margin: 0; }
+        .success-card { background: white; padding: 45px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; max-width: 450px; }
+        .mfg-badge { background: #ebf8ff; color: #2b6cb0; font-size: 26px; font-weight: bold; padding: 18px; border-radius: 8px; border: 2px dashed #63b3ed; margin: 25px 0; font-family: 'Courier New', monospace; letter-spacing: 2px; }
+        .btn { display: inline-block; padding: 12px 25px; background-color: #2ecc71; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 15px; font-size: 15px; }
+        .btn:hover { background-color: #27ae60; }
+        h2 { margin-top: 0; }
+    </style>
+</head>
+<body>
+<div class="success-card">
+    <h2 style="color: #2ecc71; font-size: 28px;">✓ Registration Active</h2>
+    <p style="color: #4a5568; line-height: 1.5;">Your firm <strong style="color: #2c3e50;" th:text="${companyName}"></strong> has been whitelisted inside our secure cryptographic database context.</p>
+
+    <!-- Displays the dynamic auto-incrementing ID token (e.g. MFG-0001) -->
+    <div class="mfg-badge" th:text="${assignedId}">MFG-0001</div>
+
+    <p style="color: #718096; font-size: 14px; margin-bottom: 30px;">This unique tracking identifier represents your active blockchain validation credential.</p>
+    <a th:href="@{/manufacturer/login}" class="btn">Proceed to Sign In</a>
+</div>
+</body>
+</html>

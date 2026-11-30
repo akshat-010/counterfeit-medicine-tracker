@@ -1,20 +1,38 @@
 package com.meditrack.counterfeit.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "medicine_batches")
 public class MedicineBatch {
-    private Long id;
+
+    @Id
+    private String generatedHash; // Using the computed SHA-256 string as our Primary Key
+
+    private Long userId;
     private String medicineName;
     private String batchId;
     private String manufacturer;
 
-    public MedicineBatch(Long id, String medicineName, String batchId, String manufacturer) {
-        this.id = id;
+
+    public MedicineBatch(){
+
+    }
+    public MedicineBatch(Long userId, String medicineName, String batchId, String manufacturer) {
+        this.userId = userId;
         this.medicineName = medicineName;
         this.batchId = batchId;
         this.manufacturer = manufacturer;
     }
 
-    public Long getId() {
-        return id;
+    public String getGeneratedHash() {
+        return generatedHash;
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 
     public String getMedicineName() {
@@ -29,9 +47,29 @@ public class MedicineBatch {
         return manufacturer;
     }
 
+    public void setGeneratedHash(String generatedHash) {
+        this.generatedHash = generatedHash;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public void setMedicineName(String medicineName) {
+        this.medicineName = medicineName;
+    }
+
+    public void setBatchId(String batchId) {
+        this.batchId = batchId;
+    }
+
+    public void setManufacturer(String manufacturer) {
+        this.manufacturer = manufacturer;
+    }
+
     public String toString() {
         return "MedicineBatch{" +
-                "id=" + id +
+                "id=" + userId +
                 ", medicineName='" + medicineName + '\'' +
                 ", batchId='" + batchId + '\'' +
                 ", manufacturer='" + manufacturer + '\'' +

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manufacturer Registration Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f6f9; margin:0;}
+        .form-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: 100%; max-width: 400px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+        input { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        .btn { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px;}
+        .btn:hover { background-color: #2980b9; }
+        h2 { margin-top: 0; color: #2c3e50; }
+    </style>
+</head>
+<body>
+<div class="form-card">
+    <h2>🏭 Join Verification Network</h2>
+    <p style="color: #718096; margin-bottom: 30px; font-size: 14px;">Register your pharmaceutical company identity node.</p>
+
+    <form th:action="@{/manufacturer/register}" th:object="${manufacturer}" method="POST">
+        <div class="input-group">
+            <label for="companyName">Company Legal Name:</label>
+            <input type="text" id="companyName" th:field="*{companyName}" placeholder="e.g., Pfizer Labs" required>
+        </div>
+        <div class="input-group">
+            <label for="username">Corporate Email Username:</label>
+            <input type="text" id="username" th:field="*{username}" placeholder="admin@pfizer.com" required>
+        </div>
+        <div class="input-group">
+            <label for="password">Create Security Password:</label>
+            <input type="password" id="password" th:field="*{password}" required>
+        </div>
+        <button type="submit" class="btn">Register Node</button>
+    </form>
+</div>
+</body>
+</html>

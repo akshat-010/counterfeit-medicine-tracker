@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Batch Registration Successful</title>
+    <style>
+        /* Forces the container viewport to constrain content perfectly without any page scrolling */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Fixed-size card view configuration matching your exact onboarding themes */
+        .success-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 460px;
+            max-height: 95vh; /* Prevents card from going out of screen boundaries */
+            overflow-y: auto;  /* Adds an internal scrollbar only if a small monitor needs it */
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.4;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* Cryptographic hash display field */
+        .hash-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 20px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+            color: #2c3e50;
+            text-align: left;
+        }
+
+        /* Dashed QR code box wrapper optimized to fit within boundaries */
+        .qr-container {
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 8px;
+            border: 1px dashed #cbd5e0;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .qr-container h3 {
+            margin: 0 0 5px 0;
+            font-size: 15px;
+            color: #2c3e50;
+        }
+
+        .qr-container img {
+            max-width: 140px;
+            height: auto;
+            margin: 10px 0;
+            background: #fff;
+            padding: 5px;
+            border: 1px solid #edf2f7;
+        }
+
+        /* Standard structural theme button vectors */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            box-sizing: border-box;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .btn-download {
+            background-color: #2ecc71;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .btn-download:hover {
+            background-color: #27ae60;
+        }
+
+        /* Container for the dual shortcut navigation buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-nav-back {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-nav-back:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-nav-dash {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .btn-nav-dash:hover {
+            background-color: #1a252f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="success-card">
+    <h2>✓ Batch Minting Successful</h2>
+    <p>The medicine batch data structure has been safely written into our blockchain ledger tables.</p>
+
+    <!-- SYSTEM CRYPTOGRAPHIC HASH -->
+    <div class="hash-box">
+        <span style="font-weight: bold; color: #718096; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 4px;">System Cryptographic Hash:</span>
+        <code th:text="${medicineHash}">0000000000000000000000000000000000000000000000000000000000000000</code>
+    </div>
+
+    <!-- TARGET PRINTING LABEL QR BLOCK -->
+    <div class="qr-container" th:if="${medicineHash}">
+        <h3>Target Printing QR Code Label Asset</h3>
+        <p style="font-size: 11px; margin: 4px 0 10px 0; color: #718096;">This asset contains the verification web link. Stamp it onto the physical boxes.</p>
+
+        <img id="medicineQrAsset" th:src="@{/medicine/qr-image(hash=${medicineHash})}" alt="Batch Verification QR Code Label" />
+
+        <button class="btn btn-download" onclick="downloadQrImage()">Download Label Asset (PNG)</button>
+    </div>
+
+    <!-- 🔗 DUAL NAVIGATION PANEL ACTIONS BAR -->
+    <div class="button-group">
+        <a th:href="@{/medicine/input}" class="btn btn-nav-back">＋ New Batch</a>
+        <a th:href="@{/medicine/dashboard}" class="btn btn-nav-dash">🎛 Dashboard</a>
+    </div>
+</div>
+
+<script>
+    function downloadQrImage() {
+        const qrImageElement = document.getElementById('medicineQrAsset');
+
+        fetch(qrImageElement.src)
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'medicine-box-label.png';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(err => console.error('Error downloading label image asset file:', err));
+    }
+</script>
+</body>
+</html>

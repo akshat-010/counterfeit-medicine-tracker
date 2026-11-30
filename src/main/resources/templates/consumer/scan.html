@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MediTrack - Live Camera QR Scanner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .scanner-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; margin-top: 0; font-size: 22px; }
+        p { color: #718096; font-size: 13px; margin-bottom: 20px; line-height: 1.4; }
+
+        /* Camera Viewfinder Box Styles */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+        }
+        #videoStream {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Optical Scanning Target Overlay */
+        .scan-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-25%, -25%);
+            width: 50%;
+            height: 50%;
+            border: 2px dashed #2ecc71;
+            box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.4);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        /* Hidden Canvas Element used to extract image frames matrix */
+        #captureCanvas {
+            display: none;
+        }
+
+        .geo-status {
+            font-size: 11px;
+            color: #e67e22;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .status-loading {
+            margin-top: 15px;
+            color: #3498db;
+            font-size: 13px;
+            font-weight: bold;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+
+<div class="scanner-card">
+    <h2>📷 Live Medicine Scanner</h2>
+    <p>Align the medicine packaging QR code inside the green viewport target box to parse data automatically.</p>
+
+    <!-- Real-time Viewfinder Block -->
+    <div class="video-wrapper">
+        <video id="videoStream" autoplay playsinline muted></video>
+        <div class="scan-overlay"></div>
+    </div>
+
+    <!-- Processing matrix bridge -->
+    <canvas id="captureCanvas"></canvas>
+
+    <div id="loadingStatus" class="status-loading">🔄 Decoding frame matrix against ledger node...</div>
+    <div id="geoStatus" class="geo-status">📍 Locking localized GPS parameters...</div>
+</div>
+
+<script th:inline="javascript">
+    let userLatitude = null;
+    let userLongitude = null;
+    let scanningActive = false; // Kept false initially until GPS clears
+    let frameInterval = null;
+    let mediaStream = null;
+
+    const video = document.getElementById("videoStream");
+    const canvas = document.getElementById("captureCanvas");
+    const context = canvas.getContext("2d");
+    const loadingStatus = document.getElementById("loadingStatus");
+    const geoStatus = document.getElementById("geoStatus");
+
+    // 1. Core Rule: Initialize GPS immediately and enforce compliance
+    if (navigator.geolocation) {
+        geoStatus.innerText = "📍 Requesting verified hardware GPS telemetry...";
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                // Success Callback: Store exact telemetry coordinates
+                userLatitude = position.coords.latitude;
+                userLongitude = position.coords.longitude;
+
+                geoStatus.style.color = "#2ecc71";
+                geoStatus.innerText = `✅ Location Verified (${userLatitude.toFixed(4)}, ${userLongitude.toFixed(4)})`;
+
+                // Location is safe! Initialize camera access now
+                initializeCameraStream();
+            },
+            (err) => {
+                // Error Callback: User denied tracking or hardware timed out
+                handleLocationFailure(err);
+            },
+            {
+                enableHighAccuracy: true, // Forces precise GPS chip data over cell tower approximations
+                timeout: 10000,           // 10 second maximum timeout threshold
+                maximumAge: 0             // Prevents reading cached location signatures
+            }
+        );
+    } else {
+        geoStatus.style.color = "#e74c3c";
+        geoStatus.innerText = "🛑 Device lacks geo-location capabilities. Scanning disabled.";
+        alert("Your browser or device does not support geolocation services. Access denied.");
+    }
+
+    // 2. Controlled Camera Activation (Only runs if location succeeds)
+    function initializeCameraStream() {
+        navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "environment",
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+            audio: false
+        })
+        .then(stream => {
+            mediaStream = stream;
+            video.srcObject = stream;
+
+            video.addEventListener('loadedmetadata', () => {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                scanningActive = true; // Turn on processing pipeline
+                startScanningCycle();
+            });
+        })
+        .catch(err => {
+            console.error("Camera access failed: ", err);
+            alert("🛑 System Access Error: Live scanning requires camera hardware explicit authorization permissions.");
+        });
+    }
+
+    // 3. Location Rejection Handler (Blocks the app layout entirely)
+    function handleLocationFailure(error) {
+        scanningActive = false;
+        geoStatus.style.color = "#e74c3c";
+
+        let visualMessage = "🛑 Location required to audit medicine ledger nodes.";
+
+        if (error.code === error.PERMISSION_DENIED) {
+            visualMessage = "🛑 Access Denied: You must allow location tracking access to use this app.";
+            alert("Security Policy Enforcement: MediTrack requires real-time location tracing to verify authenticity parameters. Please reset permissions in your browser URL bar settings.");
+        } else {
+            visualMessage = "🛑 Location Timeout: Unable to lock precise telemetry coordinates.";
+            alert("GPS Timeout: Please step into open space or ensure location settings are toggled high accuracy on your device.");
+        }
+
+        geoStatus.innerText = visualMessage;
+
+        // Blank out viewfinder frame tracking visually to hint application freeze status
+        video.style.opacity = "0.2";
+        loadingStatus.innerText = "❌ Security Lockout: GPS Verification Required.";
+        loadingStatus.style.color = "#e74c3c";
+        loadingStatus.style.visibility = "visible";
+    }
+
+    // 4. Frame capturing loop processing engine
+    function startScanningCycle() {
+        frameInterval = setInterval(() => {
+            if (!scanningActive || userLatitude === null || userLongitude === null) return;
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob((blob) => {
+                if (blob) {
+                    processLiveFrameBlob(blob);
+                }
+            }, "image/jpeg", 0.85);
+
+        }, 800);
+    }
+
+    // 5. Send frame matrix block to the existing backend endpoint
+    function processLiveFrameBlob(blob) {
+        const formData = new FormData();
+        formData.append("file", blob, "frame.jpg");
+
+        loadingStatus.style.visibility = "visible";
+
+        fetch("/consumer/decode-upload", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("Frame parse mismatch.");
+            return response.text();
+        })
+        .then(decodedUrlString => {
+            if (decodedUrlString && decodedUrlString.trim().length > 0) {
+                let hashValue = null;
+                try {
+                    if (decodedUrlString.startsWith("http://") || decodedUrlString.startsWith("https://")) {
+                        const qrUrl = new URL(decodedUrlString);
+                        hashValue = qrUrl.searchParams.get("hash");
+                    } else {
+                        hashValue = decodedUrlString;
+                    }
+                } catch (e) {
+                    hashValue = decodedUrlString;
+                }
+
+                if (hashValue && hashValue.trim().length > 0) {
+                    scanningActive = false;
+                    clearInterval(frameInterval);
+
+                    // Stop video tracking tracks cleanly to turn device camera indicators off
+                    if (mediaStream) {
+                        mediaStream.getTracks().forEach(track => track.stop());
+                    }
+
+                    const cleanHash = hashValue.trim().toLowerCase();
+                    window.location.href = `/consumer/verify?hash=${cleanHash}&lat=${userLatitude}&lon=${userLongitude}`;
+                }
+            }
+        })
+        .catch(err => {
+            console.log("Searching for valid QR matrix target...");
+        })
+        .finally(() => {
+            if (scanningActive) {
+                loadingStatus.style.visibility = "hidden";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
