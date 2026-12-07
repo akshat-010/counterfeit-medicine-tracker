@@ -38,7 +38,7 @@ MediTrack is an enterprise-inspired pharmaceutical supply chain tracking and ant
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/akshat-010/counterfeit-medicine-tracker.git
-   cd meditrack
+   cd counterfeit-medicine-tracker
 
 ---
 
